@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talon IT Education — HTML for Beginner Engineers</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /*--------------------------------------------------------------
+        # DESIGN SYSTEM & BRAND VARIABLES
+        --------------------------------------------------------------*/
+        :root {
+            --bg-base: #040404;
+            --bg-surface: #111111;
+            --bg-surface-elevated: #1A1A1A;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-active: rgba(212, 163, 89, 0.3);
+            
+            --text-primary: #FFFFFF;
+            --text-secondary: #AEAEAE;
+            --text-muted: #666666;
+            
+            --accent-amber: #D4A359; 
+            --accent-amber-glow: rgba(212, 163, 89, 0.15);
+            --accent-bronze: #8C6A3C;
+            
+            --glass-bg: rgba(17, 17, 17, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.04);
+            --glass-blur: blur(16px);
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /*--------------------------------------------------------------
+        # BASE RESET & GLOBAL STYLES
+        --------------------------------------------------------------*/
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-base);
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-surface-elevated);
+            border: 2px solid var(--bg-base);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-amber);
+        }
+
+        /* Layout Helpers */
+        .container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 4rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container { padding: 0 2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 1.5rem; }
+        }
+
+        /* Typography Utilities */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #AEAEAE 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .accent-header {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--accent-amber);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Micro-interactions & Utility Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /*--------------------------------------------------------------
+        # BACKGROUND CINEMATIC LIGHTING EFFECT
+        --------------------------------------------------------------*/
+        .ambient-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(212, 163, 89, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(140, 106, 60, 0.03) 0%, transparent 45%);
+        }
+
+        /*--------------------------------------------------------------
+        # HEADER & NAVIGATION INTERFACE
+        --------------------------------------------------------------*/
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            z-index: 100;
+            background: rgba(4, 4, 4, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            transition: var(--transition-smooth);
+        }
+
+        .site-header.scrolled {
+            height: 70px;
+            background: rgba(4, 4, 4, 0.85);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .logo-emblem {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-bronze) 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--accent-amber-glow);
+        }
+
+        .logo-emblem i {
+            color: var(--bg-base);
+            font-size: 0.9rem;
+        }
+
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .logo-text span {
+            color: var(--accent-amber);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover {
+            color: var(--accent-amber);
+        }
+
+        .btn-premium {
+            background: transparent;
+            border: 1px solid var(--accent-amber);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-premium:hover::before {
+            left: 100%;
+        }
+
+        .btn-premium:hover {
+            background: var(--accent-amber);
+            color: var(--bg-base);
+            box-shadow: 0 0 20px rgba(212, 163, 89, 0.4);
+        }
+
+        /*--------------------------------------------------------------
+        # SCROLL PROGRESS INDICATOR
+        --------------------------------------------------------------*/
+        .scroll-progress-container {
+            position: fixed;
+            top: 90px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 99;
+            background: transparent;
+            transition: var(--transition-smooth);
+        }
+        .site-header.scrolled + .scroll-progress-container {
+            top: 70px;
+        }
+        .scroll-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-bronze), var(--accent-amber));
+            width: 0%;
+        }
+
+        /*--------------------------------------------------------------
+        # SECTION 1: HERO COVER PAGE
+        --------------------------------------------------------------*/
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            padding-top: 90px;
+            background: radial-gradient(circle at 50% 50%, rgba(17, 17, 17, 0.5) 0%, var(--bg-base) 100%);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        @media (max-width: 968px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 3rem;
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            font-weight: 300;
+        }
+
+        @media (max-width: 968px) {
+            .hero-subtitle { margin: 0 auto 2.5rem; }
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 3rem;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .hero-meta { justify-content: center; }
+        }
+
+        .meta-item font-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-item font-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Cinematic Studio Mockup Display */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .workspace-backdrop {
+            position: absolute;
+            width: 140%;
+            height: 140%;
+            background: radial-gradient(circle, rgba(212, 163, 89, 0.08) 0%, transparent 60%);
+            z-index: -1;
+            filter: blur(40px);
+        }
+
+        .studio-frame {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 100%;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        /* Simulated IDE / Preview Window */
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+        }
+        .dot.red { background: #FF5F56; }
+        .dot.yellow { background: #FFBD2E; }
+        .dot.green { background: #27C93F; }
+
+        .terminal-title {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .terminal-body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            color: #A9B2C3;
+            background: #080808;
+            padding: 1.25rem;
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.5);
+            overflow-x: auto;
+        }
+
+        .code-keyword { color: #E5C07B; }
+        .code-tag { color: #E06C75; }
+        .code-attr { color: #D19A66; }
+        .code-string { color: #98C379; }
+        .code-comment { color: #5C6370; font-style: italic; }
+
+        /*--------------------------------------------------------------
+        # SECTION 2: EXECUTIVE INDEX ASYMMETRICAL GRID
+        --------------------------------------------------------------*/
+        .index-section {
+            padding: 8rem 0;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .section-intro {
+            margin-bottom: 4rem;
+            max-width: 600px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 3.5vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-top: 0.5rem;
+        }
+
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .index-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 680px) {
+            .index-grid { grid-template-columns: 1fr; }
+        }
+
+        .index-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 2.5rem;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+        }
+
+        .index-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top left, rgba(212, 163, 89, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .index-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-active);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .index-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-number {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-amber);
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            transition: var(--transition-smooth);
+        }
+
+        .index-card:hover .card-title {
+            color: var(--accent-amber);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .card-action {
+            margin-top: auto;
+            padding-top: 2rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            transition: var(--transition-smooth);
+        }
+
+        .index-card:hover .card-action {
+            color: var(--text-primary);
+        }
+
+        /*--------------------------------------------------------------
+        # SECTION 3: MISSION STATEMENT & BRAND INTRO
+        --------------------------------------------------------------*/
+        .mission-section {
+            padding: 8rem 0;
+            background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-surface) 50%, var(--bg-base) 100%);
+            position: relative;
+            z-index: 1;
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+            align-items: center;
+        }
+
+        @media (max-width: 968px) {
+            .mission-grid {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+        }
+
+        .mission-quote {
+            font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+            font-weight: 300;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        .mission-quote span {
+            font-weight: 700;
+            color: var(--accent-amber);
+        }
+
+        .mission-details p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+
+        /*--------------------------------------------------------------
+        # CURATED TECHNICAL LEARNING ENGINE LAYOUTS (CHAPTERS)
+        --------------------------------------------------------------*/
+        .chapter-container {
+            padding: 10rem 0;
+            border-top: 1px solid var(--border-subtle);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Mission Cover Split Configuration */
+        .chapter-hero-split {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 4rem;
+            margin-bottom: 6rem;
+            align-items: flex-end;
+        }
+
+        @media (max-width: 968px) {
+            .chapter-hero-split {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        .chapter-meta-heading {
+            font-size: 4rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            line-height: 0.8;
+            letter-spacing: -0.05em;
+        }
+
+        .chapter-main-title {
+            font-size: clamp(2rem, 4vw, 3.25rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-top: -1rem;
+        }
+
+        .chapter-lead-text {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            border-left: 2px solid var(--accent-amber);
+            padding-left: 2rem;
+            max-width: 700px;
+        }
+
+        /* Component Grid Configuration */
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .architecture-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .architecture-card h4 {
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .architecture-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .architecture-spec-list {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            list-style: none;
+        }
+
+        .architecture-spec-list li {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .architecture-spec-list li span {
+            color: var(--text-secondary);
+        }
+
+        /* Deployment Timeline Configuration */
+        .framework-timeline {
+            position: relative;
+            margin-top: 4rem;
+        }
+
+        .framework-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 18px;
+            height: 100%;
+            width: 1px;
+            background: var(--border-subtle);
+        }
+
+        .timeline-step {
+            position: relative;
+            padding-left: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-node {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-amber);
+            transition: var(--transition-smooth);
+        }
+
+        .timeline-step:hover .step-node {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 15px var(--accent-amber-glow);
+        }
+
+        .step-content h4 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 800px;
+            font-weight: 300;
+        }
+
+        /* IDE Syntax Terminal Components */
+        .terminal-container {
+            margin-top: 3rem;
+        }
+
+        /* Interactive Validation Assessment Module */
+        .assessment-block {
+            background: linear-gradient(135deg, var(--bg-surface) 0%, #161616 100%);
+            border: 1px solid var(--border-subtle);
+            padding: 4rem;
+            margin-top: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .assessment-block::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(212, 163, 89, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .assessment-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        @media (max-width: 860px) {
+            .assessment-layout { grid-template-columns: 1fr; gap: 2rem; }
+        }
+
+        .quiz-option {
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition-smooth);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--text-muted);
+            background: rgba(255,255,255,0.02);
+        }
+
+        .quiz-option.correct {
+            border-color: #27C93F;
+            background: rgba(39, 201, 63, 0.05);
+        }
+
+        .quiz-option.incorrect {
+            border-color: #FF5F56;
+            background: rgba(255, 95, 86, 0.05);
+        }
+
+        .quiz-radio {
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .quiz-option.correct .quiz-radio {
+            border-color: #27C93F;
+            background: #27C93F;
+        }
+
+        .quiz-option.incorrect .quiz-radio {
+            border-color: #FF5F56;
+            background: #FF5F56;
+        }
+
+        /*--------------------------------------------------------------
+        # SECTION 7: FINAL CTA & EXECUTIVE FOOTER
+        --------------------------------------------------------------*/
+        .cta-section {
+            padding: 10rem 0 6rem;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border-subtle);
+            background: radial-gradient(circle at 50% 100%, rgba(212, 163, 89, 0.05) 0%, var(--bg-base) 70%);
+        }
+
+        .cta-emblem {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-bronze) 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2.5rem;
+            box-shadow: 0 0 30px rgba(212, 163, 89, 0.2);
+        }
+
+        .cta-emblem i {
+            color: var(--bg-base);
+            font-size: 1.75rem;
+        }
+
+        .cta-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-desc {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            font-weight: 300;
+        }
+
+        .footer-grid {
+            margin-top: 8rem;
+            padding-top: 4rem;
+            border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: left;
+        }
+
+        @media (max-width: 968px) {
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        .footer-col h5 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-amber);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-col p, .footer-col a {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 300;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-col a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-copyright {
+            margin-top: 6rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="container header-container">
+            <a href="#" class="brand-logo">
+                <div class="logo-emblem"><i class="fa-solid fa-bolt"></i></div>
+                <div class="logo-text">Talon IT<span> Education</span></div>
+            </a>
+            <nav class="nav-actions">
+                <a href="#index" class="nav-link">Syllabus</a>
+                <button class="btn-premium" onclick="window.location.href='#index'">Initialize Learning</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="scroll-progress-container">
+        <div class="scroll-progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <span class="accent-header">Advanced Platform Initiative</span>
+                <h1 class="hero-title text-gradient">HTML For <br>Beginner Engineers</h1>
+                <p class="hero-subtitle">Build high-fidelity visual structures and engineer a definitive foundation for your front-end software engineering lifecycle development path.</p>
+                
+                <div class="hero-meta">
+                    <div class="meta-item">
+                        <font-label>Lead Architect</font-label>
+                        <font-value>Talon IT Education</font-value>
+                    </div>
+                    <div class="meta-item">
+                        <font-label>Platform Target</font-label>
+                        <font-value>Modern Web Infrastructure</font-value>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="workspace-backdrop"></div>
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots">
+                            <div class="dot red"></div>
+                            <div class="dot yellow"></div>
+                            <div class="dot green"></div>
+                        </div>
+                        <div class="terminal-title">structural_skeleton.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-comment">&lt;!-- Talon IT Education Core Framework --&gt;</span><br>
+                        <span class="code-tag">&lt;!DOCTYPE <span class="code-attr">html</span>&gt;</span><br>
+                        <span class="code-tag">&lt;html <span class="code-attr">lang</span>=<span class="code-string">"en"</span>&gt;</span><br>
+                        <span class="code-tag">&lt;head&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;title&gt;</span>Digital Mastery Platforms<span class="code-tag">&lt;/title&gt;</span><br>
+                        <span class="code-tag">&lt;/head&gt;</span><br>
+                        <span class="code-tag">&lt;body&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;h1&gt;</span>Engineering Essential Foundations<span class="code-tag">&lt;/h1&gt;</span><br>
+                        <span class="code-tag">&lt;/body&gt;</span><br>
+                        <span class="code-tag">&lt;/html&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="index-section" id="index">
+        <div class="container">
+            <div class="section-intro reveal">
+                <span class="accent-header">System Directory</span>
+                <h2 class="section-title">The Engineering Curricula Blueprint</h2>
+            </div>
+            
+            <div class="index-grid">
+                <a href="#chapter1" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 01</div>
+                        <div class="card-title">The Digital Landscape</div>
+                        <div class="card-desc">Deconstructing web protocols, client-server models, and standard page lifecycles.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+
+                <a href="#chapter2" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 02</div>
+                        <div class="card-title">Fundamentals of HTML</div>
+                        <div class="card-desc">Syntactic markup, semantic element compilation, and tag taxonomy frameworks.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+
+                <a href="#chapter3" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 03</div>
+                        <div class="card-title">Content Arrays & Data Lists</div>
+                        <div class="card-desc">Managing tree layouts, parent-child inheritance systems, and complex nesting rules.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+
+                <a href="#chapter4" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 04</div>
+                        <div class="card-title">Visual Media Systems</div>
+                        <div class="card-desc">Asset management via self-closing structures, relative links, and accessibility rules.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+
+                <a href="#chapter5" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 05</div>
+                        <div class="card-title">Hyperlink Engineering</div>
+                        <div class="card-desc">Defining relative paths, deep routing nodes, and target routing rules.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+
+                <a href="#chapter6" class="index-card reveal">
+                    <div>
+                        <div class="card-number">PHASE 06</div>
+                        <div class="card-title">Core Production Skeletons</div>
+                        <div class="card-desc">Compiling valid document frameworks with standard metadata definitions.</div>
+                    </div>
+                    <div class="card-action">Initialize Component <i class="fa-solid fa-arrow-right"></i></div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="mission-section">
+        <div class="container mission-grid">
+            <div class="mission-quote reveal">
+                "Technology training shouldn't feel abstract. <span>Our mission</span> is to equip next-generation engineers with clear, operational mental models."
+            </div>
+            <div class="mission-details reveal">
+                <p>Talon IT Education changes how code is learned by focusing on structural concepts and standard engineering patterns instead of simple syntax memorization.</p>
+                <p>This framework provides student developers, educators, and standalone engineers with the foundational skills needed to build production-ready software layouts.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="chapter-container" id="chapter1">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">01</div>
+                    <h3 class="chapter-main-title">The Digital Landscape</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    Before constructing technical assets for the web, developers must analyze the execution infrastructure of the modern internet.
+                </div>
+            </div>
+
+            <div class="architecture-grid">
+                <div class="architecture-card reveal">
+                    <h4>Global Network Topology</h4>
+                    <p>The internet acts as a globally distributed physical network of hardware nodes that exchange data packet configurations across standard networking layers.</p>
+                    <ul class="architecture-spec-list">
+                        <li>System Role <span>Infrastructure</span></li>
+                        <li>Protocol <span>TCP / IP / HTTP</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Client-Server Pattern</h4>
+                    <p>Target user computers operate as clients that request structural data from high-availability remote computer servers.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Request Node <span>Client Browser</span></li>
+                        <li>Response Node <span>Host Machine</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Website vs Document</h4>
+                    <p>A page is a separate HTML file code document. A complete website is a directory of linked resource items.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Granularity <span>Atomic Element</span></li>
+                        <li>Compilation <span>Global Domain</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="assessment-block reveal" style="padding: 2.5rem; margin-top: 3rem; background: var(--bg-surface);">
+                <h4 style="color: var(--accent-amber); margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em;">Engineer Mental Model Note</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; font-weight: 300;">Software engineering is a learned skill that relies on practice, clarity, and repetition rather than an innate talent. Take time to thoroughly review each structural element.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-container" id="chapter2">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">02</div>
+                    <h3 class="chapter-main-title">Fundamentals of HTML</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    HyperText Markup Language provides the semantic building blocks used to organize content across modern web layouts.
+                </div>
+            </div>
+
+            <div class="framework-timeline">
+                <div class="timeline-step reveal">
+                    <div class="step-node">01</div>
+                    <div class="step-content">
+                        <h4>The Structural Skeleton Paradigm</h4>
+                        <p>Treat HTML as the functional skeletal frame of an interface. It does not handle styling or logic—it defines the structural arrangement of page elements for the browser engine.</p>
+                    </div>
+                </div>
+                <div class="timeline-step reveal">
+                    <div class="step-node">02</div>
+                    <div class="step-content">
+                        <h4>Syntactic Breakdown of Elements</h4>
+                        <p>Elements rely on tag pairs that use angle brackets to separate content areas from page code markers. Most tags use an opening marker and a corresponding closing marker.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terminal-container reveal">
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <div class="terminal-title">element_syntax.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-comment">&lt;!-- Opening tag, enclosed content, and matching closing tag --&gt;</span><br>
+                        <span class="code-tag">&lt;p&gt;</span>This structural text block represents a standard paragraph element node.<span class="code-tag">&lt;/p&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-container" id="chapter3">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">03</div>
+                    <h3 class="chapter-main-title">Content Arrays & Data Lists</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    Grouping related data pieces helps ensure clean code organization and search engine visibility.
+                </div>
+            </div>
+
+            <div class="architecture-grid">
+                <div class="architecture-card reveal">
+                    <h4>Element Nesting Hierarchy</h4>
+                    <p>Lists use parent-child inheritance. Container tags act as boxes that securely hold inner data child elements.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Parent Wrapper <span>&lt;ul&gt; / &lt;ol&gt;</span></li>
+                        <li>Child Target <span>&lt;li&gt;</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Unordered Collections</h4>
+                    <p>Unordered lists group related data nodes that don't require a strict sequence, displaying them with bullet points by default.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Tag Spec <span>&lt;ul&gt; Element</span></li>
+                        <li>Visual Identifier <span>Bullet Points</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Ordered Sequences</h4>
+                    <p>Ordered lists track items that follow a specific step-by-step sequence, numbering each row item automatically.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Tag Spec <span>&lt;ol&gt; Element</span></li>
+                        <li>Visual Identifier <span>Numeric Index</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="terminal-container reveal">
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <div class="terminal-title">nested_lists.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-tag">&lt;ul&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;li&gt;</span>Primary Collection Node 1<span class="code-tag">&lt;/li&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;li&gt;</span>Primary Collection Node 2<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment">&lt;!-- [cite: 37] Nested child array list configuration --&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;ol&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;li&gt;</span>Sub-sequence Step A<span class="code-tag">&lt;/li&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;/ol&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;/li&gt;</span><br>
+                        <span class="code-tag">&lt;/ul&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-container" id="chapter4">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">04</div>
+                    <h3 class="chapter-main-title">Visual Media Systems</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    Embedding visual media into a page layout requires specific attributes to manage file locations and rendering properties.
+                </div>
+            </div>
+
+            <div class="architecture-grid">
+                <div class="architecture-card reveal">
+                    <h4>Self-Closing Nodes</h4>
+                    <p>Image tags don't enclose text content, meaning they are self-contained and don't require an explicit closing tag.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Structural Tag <span>&lt;img&gt;</span></li>
+                        <li>Content Type <span>Empty / Self-Closing</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Source Locators</h4>
+                    <p>The source attribute provides the application with the exact file path or external web address to load the image asset.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Attribute Key <span>src="..."</span></li>
+                        <li>Path Resolvers <span>Local File / Web URL</span></li>
+                    </ul>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>Text Descriptions</h4>
+                    <p>Alternative text descriptions ensure screen readers can access content, while also providing a fallback message if an image fails to load.</p>
+                    <ul class="architecture-spec-list">
+                        <li>Attribute Key <span>alt="..."</span></li>
+                        <li>Compliance <span>Accessibility / SEO</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="terminal-container reveal">
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <div class="terminal-title">media_embedding.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-comment">&lt;!-- Embed an image using file format paths --&gt;</span><br>
+                        <span class="code-tag">&lt;img</span> <span class="code-attr">src</span>=<span class="code-string">"assets/vector_blueprint.png"</span> <span class="code-attr">alt</span>=<span class="code-string">"System infrastructure engineering diagram layout"</span><span class="code-tag">&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-container" id="chapter5">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">05</div>
+                    <h3 class="chapter-main-title">Hyperlink Engineering</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    Links allow pages to connect to one another, forming the foundational routing system of the web.
+                </div>
+            </div>
+
+            <div class="framework-timeline">
+                <div class="timeline-step reveal">
+                    <div class="step-node">01</div>
+                    <div class="step-content">
+                        <h4>The Anchor Tag Framework</h4>
+                        <p>Anchor elements use a hypertext reference attribute to pinpoint the target link destination URL.</p>
+                    </div>
+                </div>
+                <div class="timeline-step reveal">
+                    <div class="step-node">02</div>
+                    <div class="step-content">
+                        <h4>Tab Targeting Rules</h4>
+                        <p>The target attribute controls where the linked page opens, such as telling the browser to load it in an entirely new browser tab.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terminal-container reveal">
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <div class="terminal-title">anchor_navigation.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-comment">&lt;!-- Anchor tag linking out to an external target securely --&gt;</span><br>
+                        <span class="code-tag">&lt;a</span> <span class="code-attr">href</span>=<span class="code-string">"https://talonit.co.za"</span> <span class="code-attr">target</span>=<span class="code-string">"_blank"</span><span class="code-tag">&gt;</span>Initialize External Control Portal<span class="code-tag">&lt;/a&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-container" id="chapter6">
+        <div class="container">
+            <div class="chapter-hero-split reveal">
+                <div>
+                    <div class="chapter-meta-heading">06</div>
+                    <h3 class="chapter-main-title">Core Production Skeletons</h3>
+                </div>
+                <div class="chapter-lead-text">
+                    A standard, valid layout requires combining structural components into a unified, clean blueprint code structure.
+                </div>
+            </div>
+
+            <div class="architecture-grid">
+                <div class="architecture-card reveal">
+                    <h4>The DOCTYPE Element</h4>
+                    <p>This required top line explicitly tells the browser engine to parse the file using the modern HTML5 code standard.</p>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>The HTML Root Wrapper</h4>
+                    <p>This element encloses all code on the page, serving as the master container for the entire document structure.</p>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>The Head Section</h4>
+                    <p>This section stores page setup information, background code, character sets, and browser window titles.</p>
+                </div>
+                <div class="architecture-card reveal">
+                    <h4>The Body Container</h4>
+                    <p>This section holds all visual page content, including the structural elements seen by regular site visitors.</p>
+                </div>
+            </div>
+
+            <div class="terminal-container reveal">
+                <div class="studio-frame">
+                    <div class="terminal-header">
+                        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <div class="terminal-title">production_ready_indentation.html</div>
+                    </div>
+                    <div class="terminal-body">
+                        <span class="code-tag">&lt;!DOCTYPE <span class="code-attr">html</span>&gt;</span><br>
+                        <span class="code-tag">&lt;html&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;head&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;title&gt;</span>Valid Functional Engine Structure<span class="code-tag">&lt;/title&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;/head&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;body&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;h1&gt;</span>Clean code indentation architecture enforces baseline structural maintainability.<span class="code-tag">&lt;/h1&gt;</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;/body&gt;</span><br>
+                        <span class="code-tag">&lt;/html&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="container" style="position: relative; z-index: 1;">
+        <div class="assessment-block reveal">
+            <div class="assessment-layout">
+                <div>
+                    <span class="accent-header">Technical Validation</span>
+                    <h3 style="font-size: 2rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">Core Structure Assessment</h3>
+                    <p style="color: var(--text-secondary); font-weight: 300; margin-bottom: 2rem;">Verify your understanding of standard document setups and basic element behaviors before proceeding to live hosting setups.</p>
+                </div>
+                <div>
+                    <p style="margin-bottom: 1.25rem; font-weight: 600; font-size: 1.05rem;">Which attribute defines the file path for an image element?</p>
+                    
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">
+                        <span>href</span>
+                        <div class="quiz-radio"></div>
+                    </div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">
+                        <span>src</span>
+                        <div class="quiz-radio"></div>
+                    </div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">
+                        <span>alt</span>
+                        <div class="quiz-radio"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-emblem">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2 class="cta-title text-gradient">Build The Future.</h2>
+            <p class="cta-desc">Step out of the consumer cycle and start engineering the digital experiences of tomorrow.</p>
+            
+            <button class="btn-premium" style="padding: 1.25rem 2.5rem; font-size: 0.9rem;" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">Return To System Apex</button>
+
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>Author</h5>
+                    <p>Talon IT Education</p>
+                    <p>Web Solutions Brand</p>
+                </div>
+                <div class="footer-col">
+                    <h5>Platform Curriculum</h5>
+                    <a href="#chapter1">Digital Landscape</a>
+                    <a href="#chapter2">HTML Architecture</a>
+                    <a href="#chapter3">List Arrays</a>
+                </div>
+                <div class="footer-col">
+                    <h5>Enterprise Modules</h5>
+                    <a href="#chapter4">Media Embedding</a>
+                    <a href="#chapter5">Hyperlink Systems</a>
+                    <a href="#chapter6">Production Core</a>
+                </div>
+                <div class="footer-col">
+                    <h5>System Coordinates</h5>
+                    <p>Pretoria, South Africa</p>
+                    <p>info@talonit.co.za</p>
+                </div>
+            </div>
+
+            <div class="footer-copyright">
+                Copyright &copy; 2026 &mdash; Talon IT Education. All rights reserved. Intellectual Property Protection Framework Activated.
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* UI Header Scroll Interaction Layer */
+        const siteHeader = document.getElementById('siteHeader');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                siteHeader.classList.add('scrolled');
+            } else {
+                siteHeader.classList.remove('scrolled');
+            }
+            
+            /* Linear Progress Calculation */
+            const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        /* Viewport Scroll Entry Animation Engine (Intersection Observer) */
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.05,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+        /* Interactive Quiz Validation Function */
+        function checkAnswer(selectedOption, isCorrect) {
+            // Reset alternative options visual states
+            const options = selectedOption.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+
+            if (isCorrect) {
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+            }
+        }
+    </script>
+</body>
+</html>
